@@ -338,8 +338,47 @@
     pointer-events: auto;
   }
   </style>
+
+  <style>
+  /* SEPT 1ST VIDEO OVERLAY */
+  .video-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.92);
+    display: none; align-items: center; justify-content: center;
+  }
+  .video-overlay.show { display: flex; }
+  .video-overlay-inner {
+    position: relative; width: min(92vw, 900px);
+  }
+  .video-overlay-inner video {
+    width: 100%; height: auto; display: block; border-radius: 8px;
+  }
+  .video-close {
+    position: absolute; top: -44px; right: 0;
+    background: transparent; border: 1.5px solid rgba(255,255,255,0.6);
+    color: #fff; width: 36px; height: 36px; border-radius: 50%;
+    font-size: 1.2rem; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .video-close:hover { background: rgba(255,255,255,0.15); }
+  .video-unmute {
+    position: absolute; bottom: 14px; right: 14px;
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.6);
+    color: #fff; padding: 0.4rem 0.8rem; border-radius: 8px;
+    font-family: 'Outfit', sans-serif; font-size: 0.75rem; cursor: pointer;
+  }
+  </style>
 </head>
 <body data-theme="light" data-element="earth">
+
+  <!-- SEPT 1ST VIDEO OVERLAY -->
+  <div class="video-overlay" id="video-overlay">
+    <div class="video-overlay-inner">
+      <button class="video-close" id="video-close" aria-label="Close">&times;</button>
+      <video id="event-video" src="https://assets.nomashae.org/C1.mp4" playsinline muted></video>
+      <button class="video-unmute" id="video-unmute">🔇 Unmute</button>
+    </div>
+  </div>
 
   <nav>
     <div class="nav-left">
@@ -658,6 +697,39 @@
       langBtnMobile.textContent = document.getElementById('lang-btn').textContent;
     });
   }
+  </script>
+
+  <script>
+  // SEPT 1ST VIDEO OVERLAY — shows once per pageload on Sept 1st (any year), until X is pressed or video ends
+  (function () {
+    const today = new Date();
+    const isSept1 = today.getMonth() === 8 && today.getDate() === 1; // month is 0-indexed: 8 = September
+
+    if (!isSept1) return;
+
+    const overlay = document.getElementById('video-overlay');
+    const video = document.getElementById('event-video');
+    const closeBtn = document.getElementById('video-close');
+    const unmuteBtn = document.getElementById('video-unmute');
+
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    video.play().catch(() => {}); // muted autoplay is allowed by browsers
+
+    function closeOverlay() {
+      video.pause();
+      overlay.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    closeBtn.addEventListener('click', closeOverlay);
+    video.addEventListener('ended', closeOverlay);
+
+    unmuteBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      unmuteBtn.textContent = video.muted ? '🔇 Unmute' : '🔊 Mute';
+    });
+  })();
   </script>
 </body>
 </html>
