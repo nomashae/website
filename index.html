@@ -363,22 +363,25 @@
   .video-close:hover { background: rgba(255,255,255,0.15); }
   .video-unmute {
     position: absolute; bottom: 14px; right: 14px;
-    background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.6);
-    color: #fff; padding: 0.4rem 0.8rem; border-radius: 8px;
-    font-family: 'Outfit', sans-serif; font-size: 0.75rem; cursor: pointer;
+    background: rgba(0,0,0,0.55); border: 1.5px solid rgba(255,255,255,0.6);
+    color: #fff; width: 40px; height: 40px; border-radius: 50%;
+    font-size: 1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
   }
+  .video-unmute:hover { background: rgba(0,0,0,0.75); }
   </style>
 </head>
 <body data-theme="light" data-element="earth">
 
   <!-- SEPT 1ST VIDEO OVERLAY -->
-<div class="video-overlay" id="video-overlay">
-  <div class="video-overlay-inner">
-    <button class="video-close" id="video-close" aria-label="Close">&times;</button>
-    <video id="event-video" src="https://assets.nomashae.org/C1.mp4" playsinline muted></video>
-    <button class="video-unmute" id="video-unmute" aria-label="Toggle sound"><i class="fa-solid fa-volume-xmark"></i></button>
+  <div class="video-overlay" id="video-overlay">
+    <div class="video-overlay-inner">
+      <button class="video-close" id="video-close" aria-label="Close">&times;</button>
+      <video id="event-video" src="https://assets.nomashae.org/C1.mp4" playsinline muted></video>
+      <button class="video-unmute" id="video-unmute" aria-label="Toggle sound"><i class="fa-solid fa-volume-xmark"></i></button>
+    </div>
   </div>
-</div>
 
   <nav>
     <div class="nav-left">
@@ -727,7 +730,9 @@
 
     unmuteBtn.addEventListener('click', () => {
       video.muted = !video.muted;
-      unmuteBtn.textContent = video.muted ? '🔇 Unmute' : '🔊 Mute';
+      unmuteBtn.innerHTML = video.muted
+        ? '<i class="fa-solid fa-volume-xmark"></i>'
+        : '<i class="fa-solid fa-volume-high"></i>';
     });
   })();
   </script>
