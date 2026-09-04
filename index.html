@@ -250,17 +250,21 @@
     .lang-card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius); overflow: hidden;
+      border-color: var(--accent);
       max-width: 580px; margin: 0 auto; box-shadow: var(--shadow);
       transition: background var(--t), border-color var(--t);
     }
     .lang-header {
-      padding: 0.7rem 1.5rem; background: var(--accent);
+      padding: 2rem 0 0 2rem;
       display: flex; align-items: center; gap: 0.5rem;
       transition: background var(--t);
     }
-    .lang-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.45); }
+    .lang-header span {
+        color: var(--accent);
+    }
+
     .lang-title-bar { font-size: 0.68rem; font-weight: 600; color: rgba(255,255,255,0.9); letter-spacing: 2px; text-transform: uppercase; }
-    .lang-body { padding: 2rem; border-bottom: 1px solid var(--border); transition: border-color var(--t); }
+    .lang-body { padding: 2rem; border-bottom: 1px solid var(--border); border-color: var(--accent); transition: border-color var(--t); }
     .lang-fb { font-size: 1.05rem; font-weight: 400; color: var(--ink); margin-bottom: 0.6rem; font-style: italic; transition: color var(--t); }
     .lang-en { font-size: 0.82rem; color: var(--ink2); transition: color var(--t); }
     .lang-actions { padding: 1.2rem 1.5rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
@@ -412,9 +416,9 @@
     <button class="nav-btn" id="lang-btn-mobile">EN</button>
   </div>
 
-  <!-- <div class="announce">
-    <span>Nothing to announce&nbsp;&nbsp;&nbsp;&nbsp;</span>
-  </div> -->
+  <div class="announce">
+    <span>The Republic of Nomashae is 1 year old! The nation now has a mainspace micronations wiki!&nbsp;&nbsp;&nbsp;&nbsp;</span>
+  </div>
 
   <header class="hero">
     <img src="./assets/Flag.png" alt="Flag of Nomashae" class="hero-flag">
@@ -439,7 +443,9 @@
         <div class="gov-card"><span class="gov-role" data-i18n="role-affairs">Affairs</span><span class="gov-name">Eftimij<br>Yipified Novakovski</span></div>
         <div class="gov-card"><span class="gov-role" data-i18n="role-culture">Culture</span><span class="gov-name">Eftimij<br>Yipified Novakovski</span></div>
       </div>
-      <a href="./gov.html" class="docs">View Government Structure</a>
+      <div class="hero-btns">
+        <a href="./gov.html" class="btn btn-solid" style="margin-top:30px;">View Government Structure</a>
+      </div>
     </div>
   </div>
 
@@ -455,24 +461,14 @@
       <script>
         const upcomingItems = [
           {
-            label: "Festival end",
-            title: "Street cleanup After Avatar Day Festival",
-            desc: "Mass cleanups after Avatar Festival in order to continue the clenliness"
+            label: "1 Year, 1 Nomashae",
+            title: "Nomashae celebrates 1 year of independance",
+            desc:  "The republic turns 1 year old, established since September the 1st!"
           },
           {
-            label: "Press Conference Cancelled",
-            title: "Language & Ministries",
-            desc: "June 1 · Failed attempt at video conference"
-          },
-          {
-            label: "Language",
-            title: "Flyingo Bisdomic Update",
-            desc: "Notice of deprecation"
-          },
-          {
-            label: "Longer nights",
-            title: "Days Are Getting Shorter",
-            desc: "After Summer Soultice The Days Are Getting Shorter"
+            label: "Nomashae on Micronations Wiki",
+            title: "The Republic finally has a page on the mainspace on the Micronations Wikipedia!",
+            desc:  "You can view it by searching \"Republic of Nomashae\" on micronations.wiki"
           }
         ];
 
@@ -493,13 +489,12 @@
   <div class="section alt">
     <div class="section-inner fade">
       <div class="sec-header">
-        <span class="sec-label" data-i18n="lang-label">Traditional Language</span>
+        <span class="sec-label">Traditional Language</span>
         <h2 class="sec-title">Flyingo Bisdomic</h2>
-        <p class="sec-sub" data-i18n="lang-sub">The language of Nomashae shaped by air, motion, and balance.</p>
+        <p class="sec-sub">The language of Nomashae shaped by air, motion, and balance.</p>
       </div>
       <div class="lang-card">
         <div class="lang-header">
-          <div class="lang-dot"></div><div class="lang-dot"></div><div class="lang-dot"></div>
           <span class="lang-title-bar">flyingo bisdomic</span>
         </div>
         <div class="lang-body">
@@ -552,13 +547,12 @@
       document.getElementById('el-badge').textContent = elements[currentEl].name[l] || elements[currentEl].name.en;
     }
 
-    // Dark mode — persisted
+    // Dark mode persisted
     const darkBtn = document.getElementById('dark-btn');
     let isDark = false;
     try { isDark = localStorage.getItem('nmDark') === 'true'; } catch(e) {}
     function applyDark() {
       document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      darkBtn.classList.toggle('active', isDark);
       const l = langs[langIdx];
       darkBtn.textContent = isDark ? (i18n[l]['nav-light'] || 'Light') : (i18n[l]['nav-dark'] || 'Dark');
     }
