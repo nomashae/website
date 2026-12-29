@@ -2,11 +2,13 @@
    Served from https://www.nomashae.org/site.js and loaded in the <head> of every government page
    (main site, ministries, eServices), before Nomad UI.
 
-   It does three things:
+   It does these things:
    1. Fixes the addresses Nomad UI uses in every footer (site map, Twitter, contact).
    2. Builds the sidebar menu. The menu lives ONLY here: edit NAV / ESERVICES below and every page follows.
       Pages keep their own "On this page" section; the shared menu goes above it.
-   3. Fills any element with data-nm-decrees="N" with the latest N notices from the NMG Gazette. */
+   3. Fills any element with data-nm-decrees="N" with the latest N notices from the NMG Gazette.
+   4. Turns the layout into swipeable cards on phones.
+   5. Shows Immediate Alert System alerts as a pop-up on every page (NNM and NMG load this script for that too). */
 (function () {
   'use strict';
 
@@ -356,6 +358,185 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
     window.addEventListener('load', phone);
   }
+
+  // 5. Immediate Alert System. When an alert is sent, every page that loads this script shows it in a pop-up.
+  //    The pop-up plays the whole alert (the Morse header, then the spoken message) and can only be closed once
+  //    it has run its full length. "View the alert" opens it on ias.nomashae.org. After that, a live alert stays
+  //    as a bar at the top of every page until it ends. Alerts are read straight from Firestore (public, read only)
+  var IAS = window.NOMAD.ias || 'https://ias.nomashae.org/';
+  var IAS_FEED = window.NOMAD.iasFeed || 'https://firestore.googleapis.com/v1/projects/nomashae-5fae8/databases/(default)/documents/alerts?pageSize=5&orderBy=issuedAt%20desc';
+  var SEEN = 'nm-ias-seen';
+  var iasCss = ''
+    + '.nm-ias-back{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgb(8 10 14/.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:nm-ias-fade .3s ease both;font-family:var(--ui-font,"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif)}'
+    + '.nm-ias{width:min(580px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:12px;background:var(--card,#fff);color:var(--text,#1c1d20);box-shadow:0 30px 80px rgb(0 0 0/.45);animation:nm-ias-pop .5s cubic-bezier(.2,1.3,.4,1) both}'
+    + '.nm-ias-top{position:relative;overflow:hidden;padding:22px 24px 20px;background:#b3372f;color:#fff}'
+    + '.nm-ias.test .nm-ias-top{background:#17338f}'
+    + '.nm-ias-top::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0,rgb(255 255 255/.18),transparent 60%);pointer-events:none}'
+    + '.nm-ias-kind{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}'
+    + '.nm-ias-kind img{width:30px;height:30px;border-radius:6px;animation:nm-ias-pulse 1.6s ease-in-out infinite}'
+    + '.nm-ias-top h2{margin:0;font-size:clamp(26px,5vw,34px);line-height:1.1;font-weight:600;color:#fff;letter-spacing:-.01em}'
+    + '.nm-ias-top p{margin:6px 0 0;font-size:17px;opacity:.95}'
+    + '.nm-ias-body{padding:20px 24px 22px}'
+    + '.nm-ias-body .nm-ias-text{margin:0 0 14px;font-size:16px;line-height:1.55}'
+    + '.nm-ias-note{margin:0 0 14px;padding:10px 14px;border-radius:6px;background:var(--note,#fbf3d3);font-size:14.5px}'
+    + '.nm-ias .ias-morse{display:flex;flex-wrap:wrap;gap:5px 12px;margin:0 0 14px}'
+    + '.nm-ias .ias-morse .mw{display:flex;flex-wrap:wrap;gap:3px}'
+    + '.nm-ias .ias-morse .mc{min-width:20px;padding:2px 4px;border-radius:4px;background:var(--subtle,#f4f4f1);color:var(--text-dim,#5f6066);font-size:13px;font-weight:600;text-align:center;transition:background .15s,color .15s}'
+    + '.nm-ias .ias-morse .mc.on{background:#b3372f;color:#fff}'
+    + '.nm-ias.test .ias-morse .mc.on{background:#17338f}'
+    + '.nm-ias-bar{height:4px;border-radius:4px;background:var(--subtle,#f4f4f1);overflow:hidden;margin:0 0 6px}'
+    + '.nm-ias-bar i{display:block;height:100%;width:0;background:#b3372f;border-radius:4px}'
+    + '.nm-ias.test .nm-ias-bar i{background:#17338f}'
+    + '.nm-ias-state{margin:0 0 16px;font-size:13px;color:var(--text-dim,#5f6066)}'
+    + '.nm-ias-acts{display:flex;flex-wrap:wrap;gap:8px}'
+    + '.nm-ias-acts a,.nm-ias-acts button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:6px;padding:10px 18px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-decoration:none;transition:filter .15s,background .15s,opacity .2s}'
+    + '.nm-ias-go{background:#b3372f;color:#fff!important}'
+    + '.nm-ias.test .nm-ias-go{background:#17338f}'
+    + '.nm-ias-go:hover{filter:brightness(.92)}'
+    + '.nm-ias-ghost{background:transparent;color:var(--link,#2347c9);box-shadow:inset 0 0 0 1px var(--border,#c9c9c4)}'
+    + '.nm-ias-ghost:hover{background:var(--subtle,#f4f4f1)}'
+    + '.nm-ias-ghost:disabled{opacity:.5;cursor:default;background:transparent}'
+    + '.nm-ias-out{animation:nm-ias-fade .25s ease reverse both}.nm-ias-out .nm-ias{animation:nm-ias-drop .25s ease both}'
+    + '.nm-ias-strip{position:relative;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:9px 16px;background:#b3372f;color:#fff;font:600 14px/1.35 var(--ui-font,"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif);text-align:center;animation:nm-ias-slide .4s cubic-bezier(.2,.8,.2,1) both}'
+    + '.nm-ias-strip a{color:#fff;text-decoration:underline}'
+    + '.nm-ias-strip img{width:20px;height:20px;border-radius:4px}'
+    + '@keyframes nm-ias-fade{from{opacity:0}}'
+    + '@keyframes nm-ias-pop{from{opacity:0;transform:translateY(24px) scale(.94)}}'
+    + '@keyframes nm-ias-drop{to{opacity:0;transform:translateY(16px) scale(.97)}}'
+    + '@keyframes nm-ias-slide{from{transform:translateY(-100%);opacity:0}}'
+    + '@keyframes nm-ias-pulse{50%{box-shadow:0 0 0 6px rgb(255 255 255/.25)}}'
+    + '@media (prefers-reduced-motion:reduce){.nm-ias-back,.nm-ias,.nm-ias-strip,.nm-ias-kind img{animation:none!important}}';
+
+  var seen = function () { try { return JSON.parse(localStorage.getItem(SEEN) || '[]'); } catch (e) { return []; } };
+  var markSeen = function (id) { try { var s = seen().filter(function (x) { return x !== id; }); s.unshift(id); localStorage.setItem(SEEN, JSON.stringify(s.slice(0, 50))); } catch (e) {} };
+
+  // Firestore REST values -> plain values
+  var val = function (v) {
+    if (!v) return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('integerValue' in v) return +v.integerValue;
+    if ('doubleValue' in v) return v.doubleValue;
+    if ('timestampValue' in v) return new Date(v.timestampValue);
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(val);
+    return null;
+  };
+  var alive = function (a) { return a.status === 'active' && (!a.expiresAt || a.expiresAt > new Date()); };
+  var fetchAlerts = function () {
+    return fetch(IAS_FEED, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        return (j.documents || []).map(function (d) {
+          var a = { id: decodeURIComponent(d.name.split('/').pop()) };
+          Object.keys(d.fields || {}).forEach(function (k) { a[k] = val(d.fields[k]); });
+          return a;
+        }).filter(alive);
+      });
+  };
+  var link = function (a) { return IAS + 'alert.html?id=' + encodeURIComponent(a.id); };
+  // Not on the IAS admin page, and not on the page of the same alert
+  var skip = function (a) {
+    if (location.hostname === 'ias.nomashae.org' && /admin\.html$/.test(location.pathname)) return true;
+    return /alert\.html$/.test(location.pathname) && new URLSearchParams(location.search).get('id') === a.id;
+  };
+
+  var ias = { open: false, strip: null };
+  var popup = function (a) {
+    ias.open = true;
+    if (!document.getElementById('nm-ias-css')) { var st = document.createElement('style'); st.id = 'nm-ias-css'; st.textContent = iasCss; document.head.appendChild(st); }
+    var back = document.createElement('div');
+    back.className = 'nm-ias-back';
+    back.innerHTML = '<div class="nm-ias' + (a.test ? ' test' : '') + '" role="alertdialog" aria-modal="true" aria-labelledby="nm-ias-h" aria-describedby="nm-ias-d">'
+      + '<div class="nm-ias-top"><p class="nm-ias-kind"><img src="' + IAS + 'brand/ias-mark.svg" alt="">' + (a.test ? 'Test alert' : 'Immediate alert') + '</p>'
+      + '<h2 id="nm-ias-h">' + esc(a.title || 'Alert') + '</h2>' + (a.detailName ? '<p>' + esc(a.detailName) + '</p>' : '') + '</div>'
+      + '<div class="nm-ias-body">'
+      + (a.test ? '<p class="nm-ias-note">This is only a test. There is no emergency and no action is needed</p>' : '')
+      + '<p class="nm-ias-text" id="nm-ias-d">' + esc(a.display || '') + '</p>'
+      + '<div class="nm-ias-morse"></div>'
+      + '<div class="nm-ias-bar"><i></i></div><p class="nm-ias-state">Playing the alert</p>'
+      + '<div class="nm-ias-acts"><a class="nm-ias-go" href="' + link(a) + '">View the alert</a>'
+      + '<button type="button" class="nm-ias-ghost nm-ias-sound" hidden>Play with sound</button>'
+      + '<button type="button" class="nm-ias-ghost nm-ias-x" disabled>Close</button></div>'
+      + '</div></div>';
+    document.body.appendChild(back);
+    var q = function (s) { return back.querySelector(s); };
+    var bar = q('.nm-ias-bar i'), state = q('.nm-ias-state'), x = q('.nm-ias-x'), snd = q('.nm-ias-sound');
+    q('.nm-ias-go').focus({ preventScroll: true });
+
+    var words = String(a.speech || '').split(/\s+/).filter(Boolean).length;
+    var talk = words ? words / 2.6 + 1 : 0; // rough seconds for the voice
+    var tick = null, run = null, done = false;
+    var finish = function () {
+      done = true; clearInterval(tick); bar.style.width = '100%';
+      state.textContent = 'The alert has finished. You can close this now';
+      x.disabled = false; x.textContent = 'Close'; x.focus({ preventScroll: true });
+    };
+    // Runs the alert once. The pop-up stays locked for the whole length, even if the browser blocks the sound
+    var play = function (M) {
+      clearInterval(tick); if (run) run.stop();
+      done = false; x.disabled = true;
+      var head = M.header(a.iaid || a.id, a.test);
+      M.morse.render(q('.nm-ias-morse'), head);
+      var p = M.morse.play(head, { onChar: function (w, c) { M.morse.light(q('.ias-morse'), w, c); } });
+      var total = p.seconds + (a.speech ? talk : 0), t0 = Date.now();
+      var blocked = false;
+      try { var ac = new (window.AudioContext || window.webkitAudioContext)(); blocked = ac.state === 'suspended'; ac.close(); } catch (e) {}
+      snd.hidden = !blocked;
+      run = { stop: function () { p.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); } };
+      p.done.then(function () { if (a.speech && !done) return M.speak(a.speech); });
+      tick = setInterval(function () {
+        var s = (Date.now() - t0) / 1000;
+        bar.style.width = Math.min(100, s / total * 100) + '%';
+        var left = Math.max(0, Math.ceil(total - s));
+        x.textContent = left ? 'Close (' + left + 's)' : 'Close';
+        state.textContent = blocked ? 'Your browser has muted the sound. Press "Play with sound" to hear it' : s < p.seconds ? 'Playing the Morse code' : 'Reading the message';
+        if (s >= total) finish();
+      }, 200);
+    };
+    var lock = function () { // if the IAS scripts can't load, still keep it up for a short while
+      var t0 = Date.now(), total = 15;
+      tick = setInterval(function () {
+        var s = (Date.now() - t0) / 1000;
+        bar.style.width = Math.min(100, s / total * 100) + '%';
+        x.textContent = 'Close (' + Math.max(0, Math.ceil(total - s)) + 's)';
+        if (s >= total) finish();
+      }, 200);
+    };
+    var mods = import(IAS + 'common.js');
+    mods.then(play, lock);
+    snd.onclick = function () { snd.hidden = true; mods.then(play); };
+    var close = function () {
+      if (!done) return;
+      if (run) run.stop();
+      clearInterval(tick); markSeen(a.id);
+      back.classList.add('nm-ias-out');
+      setTimeout(function () { back.remove(); ias.open = false; check(); }, 260);
+    };
+    x.onclick = close;
+    document.addEventListener('keydown', function esc_(e) { if (e.key === 'Escape' && done) { document.removeEventListener('keydown', esc_); close(); } });
+  };
+
+  // A live alert that was already shown stays as a bar at the top of every page until it ends
+  var strip = function (list) {
+    var live = list.filter(function (a) { return !a.test && !skip(a); })[0];
+    if (!live) { if (ias.strip) { ias.strip.remove(); ias.strip = null; } return; }
+    if (!document.getElementById('nm-ias-css')) { var st = document.createElement('style'); st.id = 'nm-ias-css'; st.textContent = iasCss; document.head.appendChild(st); }
+    if (!ias.strip) { ias.strip = document.createElement('div'); ias.strip.className = 'nm-ias-strip'; ias.strip.setAttribute('role', 'status'); document.body.insertBefore(ias.strip, document.body.firstChild); }
+    ias.strip.innerHTML = '<img src="' + IAS + 'brand/ias-mark.svg" alt=""><span>Active alert: ' + esc((live.title || 'Alert') + (live.detailName ? ', ' + live.detailName : '')) + '</span><a href="' + link(live) + '">View the alert</a>';
+  };
+
+  var check = function () {
+    if (ias.open || !window.fetch) return;
+    fetchAlerts().then(function (list) {
+      var s = seen();
+      var fresh = list.filter(function (a) { return s.indexOf(a.id) < 0 && !skip(a); });
+      // the most urgent first: live before test, newest first
+      fresh.sort(function (a, b) { return (a.test - b.test) || (b.issuedAt - a.issuedAt); });
+      if (fresh.length) popup(fresh[0]);
+      strip(list.filter(function (a) { return s.indexOf(a.id) >= 0; }));
+    }).catch(function () {});
+  };
+  var startIas = function () { setTimeout(check, 600); setInterval(check, 60000); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startIas); else startIas();
 
   window.NomashaeNav = { html: html, fill: fill, NAV: NAV, ESERVICES: ESERVICES };
 
