@@ -481,7 +481,7 @@
       var blocked = false;
       try { var ac = new (window.AudioContext || window.webkitAudioContext)(); blocked = ac.state === 'suspended'; ac.close(); } catch (e) {}
       snd.hidden = !blocked;
-      run = { stop: function () { p.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); } };
+      run = { stop: function () { p.stop(); if (M.hush) M.hush(); else if (window.speechSynthesis) speechSynthesis.cancel(); } };
       p.done.then(function () { if (a.speech && !done) return M.speak(a.speech); });
       tick = setInterval(function () {
         var s = (Date.now() - t0) / 1000;
