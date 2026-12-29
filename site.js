@@ -107,12 +107,48 @@
     + '.sidebar .nm-sub summary::-webkit-details-marker{display:none}'
     + '.sidebar .nm-sub summary a{flex:1}'
     + '.sidebar .nm-chev{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:4px;color:var(--text-dim)}'
-    + '.sidebar .nm-chev::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}'
+    + '.sidebar .nm-chev::before{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .32s cubic-bezier(.34,1.56,.64,1)}'
+    + '.sidebar .nm-chev{transition:background .15s,color .15s}'
+    + '.sidebar details[open]>summary .nm-chev{color:var(--primary,#2347c9)}'
     + '.sidebar details[open]>summary .nm-chev::before{transform:rotate(45deg)}'
     + '.sidebar .nm-sub summary:hover .nm-chev{background:var(--note,rgba(0,0,0,.06))}'
     + '.sidebar .nm-sub ul{margin:2px 0 8px 2px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--text-dim) 30%,transparent)}'
     + '.sidebar .nm-sub li{font-size:13.5px}'
     + '@media (prefers-reduced-motion:reduce){.sidebar .nm-chev::before{transition:none}}';
+
+  // Sub-menus fold out and back in: the list grows to its height while its links drop in one after another.
+  // Clicking the link text still opens that page; clicking anywhere else on the row (or the arrow) folds the menu
+  var calm = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  var fold = function (d, open) {
+    var ul = d.querySelector(':scope > ul');
+    if (!ul || !ul.animate || calm()) { d.open = open; d._nmWant = undefined; return; }
+    if (d._nmAnim) d._nmAnim.cancel();
+    if (open) d.open = true;
+    var cs = getComputedStyle(ul), h = ul.scrollHeight;
+    var full = { height: h + 'px', opacity: 1, marginTop: cs.marginTop, marginBottom: cs.marginBottom };
+    var none = { height: '0px', opacity: 0, marginTop: '0px', marginBottom: '0px' };
+    ul.style.overflow = 'hidden';
+    var a = d._nmAnim = ul.animate(open ? [none, full] : [full, none],
+      { duration: open ? 300 : 220, easing: open ? 'cubic-bezier(.2,.8,.2,1)' : 'cubic-bezier(.4,0,.8,.4)' });
+    if (open) {
+      [].forEach.call(ul.children, function (li, i) {
+        li.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 260, delay: 40 + i * 28, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+      });
+    }
+    a.onfinish = function () { ul.style.overflow = ''; d._nmAnim = null; d._nmWant = undefined; if (!open) d.open = false; };
+    a.oncancel = function () { ul.style.overflow = ''; };
+  };
+  document.addEventListener('click', function (e) {
+    var sum = e.target.closest && e.target.closest('.nm-sub > details > summary');
+    if (!sum || e.target.closest('a')) return;
+    e.preventDefault();
+    var d = sum.parentNode;
+    // While a fold is still running, a second click turns it around
+    var want = !(d._nmWant === undefined ? d.open : d._nmWant);
+    d._nmWant = want;
+    fold(d, want);
+  });
 
   var fill = function () {
     if (!document.getElementById('nm-site-css')) {
@@ -167,11 +203,11 @@
             return '<div class="notice"><span class="tag">' + esc((d.category || 'Notice') + ' · ' + date(d.date)) + '</span>'
               + '<p class="notice-title"><a href="' + esc(link) + '">' + esc(title) + '</a></p>'
               + '<p class="desc">' + esc(excerpt(d.body)) + '</p></div>';
-          }).join('') : '<div class="notice"><p>No decrees yet.</p></div>';
+          }).join('') : '<div class="notice"><p>No decrees yet</p></div>';
         });
       })
       .catch(function () {
-        put(function () { return '<div class="notice"><p>The latest decrees could not be loaded. They are always in the <a href="' + GAZETTE + '">NMG Gazette</a>.</p></div>'; });
+        put(function () { return '<div class="notice"><p>The latest decrees could not be loaded. They are always in the <a href="' + GAZETTE + '">NMG Gazette</a></p></div>'; });
       });
   };
 
