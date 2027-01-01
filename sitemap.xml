@@ -1,98 +1,163 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
-
-
-<url>
-  <loc>https://nomashae.github.io/website/</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>1.00</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/executive_orders.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/culture.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/citizenship.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/ministries.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/gov.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/index.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/assets/constitution/Constitution.pdf</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/mtechnology.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/mdefence.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/mia.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/mjustice.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/niai.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/mi&amp;pw.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/nosa.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-<url>
-  <loc>https://nomashae.github.io/website/documents.html</loc>
-  <lastmod>2026-04-11T07:03:51+00:00</lastmod>
-  <priority>0.51</priority>
-<<<<<<< HEAD
-</url>
-
-
-=======
-</url>
-
-
->>>>>>> c87f8f32c6aee73371f88986c2a2e98b15cca729
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.nomashae.org/gov.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nomashae.org/culture.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nomashae.org/sitemap.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nnm.nomashae.org/nmg/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ministries.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://eservices.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://eservices.nomashae.org/signup.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://eservices.nomashae.org/contact.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mia.nomashae.org/documents.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://technology.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://defence.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mia.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://justice.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://niai.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://ipw.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://nosa.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://finance.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://heritage.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://knowledge.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://tourism.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mea.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://communication.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://environment.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://health.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://sport.nomashae.org/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.nomashae.org/join.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nomashae.org/contact.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.nomashae.org/privacy.html</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://nnm.nomashae.org/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ias.nomashae.org/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ias.nomashae.org/iaid.html</loc>
+    <lastmod>2026-12-29</lastmod>
+    <priority>0.4</priority>
+  </url>
 </urlset>
